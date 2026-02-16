@@ -97,6 +97,10 @@ filters:
 - `c` - Reconnect
 - `q` - Quit
 
+### Light Controls
+- `H` - Decrease brightness (10%)
+- `L` - Increase brightness (10%)
+
 ### Commands
 - `:fav` - Show favorites only
 - `:all` - Show all entities

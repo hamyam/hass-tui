@@ -98,6 +98,10 @@ Tests use Textual's `run_test()` mode which runs headless without terminal escap
 - `c`: Reconnect
 - `q`: Quit
 
+### Light Controls
+- `H`: Decrease brightness (10%)
+- `L`: Increase brightness (10%)
+
 ### Commands
 - `:fav` - Show favorites only
 - `:all` - Show all entities
@@ -124,7 +128,14 @@ See `config.yaml` for customizable options (keybindings, filters, defaults).
 
 ## Recent Changes
 
-**Latest** - Security review and fixes for public release
+**Latest** - Brightness control keybindings
+- Added `H`/`L` (shifted) keys for decreasing/increasing light brightness by 10%
+- Preserves vim navigation (`h`/`l` still work for left/right)
+- Validates light entity supports brightness before adjusting
+- Shows percentage notification on brightness change
+- Clamps brightness values between 0-255
+
+**Previous** - Security review and fixes for public release
 - Fixed hardcoded personal path in `hass` wrapper script (now uses dynamic path resolution)
 - Updated README.md GitHub clone URL from placeholder to actual username (HamYam)
 - Verified no credentials, tokens, or sensitive data in git history

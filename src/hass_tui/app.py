@@ -858,6 +858,9 @@ class HomeAssistantTUI(App):
         Binding("l", "navigate_right", "Right", show=False),
         Binding("g", "vim_g", "Top (gg)", show=False),
         Binding("G", "jump_bottom", "Bottom", show=False),
+        # Brightness control (shifted keys to avoid vim navigation conflict)
+        Binding("H", "brightness_down", "Brightness -", show=False),
+        Binding("L", "brightness_up", "Brightness +", show=False),
         # Actions
         Binding("f", "toggle_favorite", "Favorite", show=False),
         Binding("space", "context_menu", "Menu", show=False),
@@ -1147,6 +1150,52 @@ class HomeAssistantTUI(App):
         if table.row_count > 0:
             table.move_cursor(row=table.row_count - 1)
             self._update_details_from_cursor()
+
+    async def action_brightness_up(self) -> None:
+        """Increase brightness by 10% (L key)."""
+        await self._adjust_brightness(26)
+
+    async def action_brightness_down(self) -> None:
+        """Decrease brightness by 10% (H key)."""
+        await self._adjust_brightness(-26)
+
+    async def _adjust_brightness(self, delta: int) -> None:
+        """
+        Adjust brightness of currently selected light entity.
+
+        Args:
+            delta: Brightness change (-255 to +255, typically ±26 for 10% steps)
+        """
+        if not self.selected_entity:
+            self.notify("No entity selected", severity="warning")
+            return
+
+        entity_id = self.selected_entity["entity_id"]
+        domain = entity_id.split(".")[0]
+
+        # Only works on lights
+        if domain != "light":
+            self.notify("Brightness control only works on lights", severity="warning")
+            return
+
+        # Check if light supports brightness
+        attributes = self.selected_entity.get("attributes", {})
+        if "brightness" not in attributes and "supported_color_modes" in attributes:
+            supported_modes = attributes["supported_color_modes"]
+            if "brightness" not in supported_modes:
+                self.notify(f"Light does not support brightness", severity="warning")
+                return
+
+        # Get current brightness (0-255, defaults to 0 if off)
+        current_brightness = attributes.get("brightness", 0)
+        new_brightness = max(0, min(255, current_brightness + delta))
+
+        # Turn on light with new brightness
+        try:
+            await self.api.turn_on_light(entity_id, brightness=new_brightness)
+            self.notify(f"Brightness: {int(new_brightness/255*100)}%")
+        except Exception as e:
+            self.notify(f"Failed to set brightness: {e}", severity="error")
 
     # Search Actions
 
